@@ -107,20 +107,20 @@ class GestureWaypointNode(Node):
 			self.last_published = gesture
 
 	def publish_waypoint(self, gesture):
-		index = GESTURES.index(gesture)
-		x, y = self.waypoints[index * 2:index * 2 + 2]
-		goal = PoseStamped()
-		goal.header.frame_id = self.frame_id
-		goal.header.stamp = self.get_clock().now().to_msg()
-		goal.pose.position.x = float(x)
-		goal.pose.position.y = float(y)
-		goal.pose.orientation.w = 1.0
-		self.goal_pub.publish(goal)
+		# index = GESTURES.index(gesture)
+		# x, y = self.waypoints[index * 2:index * 2 + 2]
+		# goal = PoseStamped()
+		# goal.header.frame_id = self.frame_id
+		# goal.header.stamp = self.get_clock().now().to_msg()
+		# goal.pose.position.x = float(x)
+		# goal.pose.position.y = float(y)
+		# goal.pose.orientation.w = 1.0
+		# self.goal_pub.publish(goal)
 
 		label = String()
 		label.data = gesture
 		self.gesture_pub.publish(label)
-		self.get_logger().info(f"{gesture}: sent waypoint ({x}, {y})")
+		self.get_logger().info(f"{gesture}")
 
 	def destroy_node(self):
 		self.landmarker.close()

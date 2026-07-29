@@ -246,7 +246,7 @@ class TTBController(Node):
             self.set_behavior(IDLE)
 
     def travel_waypoint(self):
-        self.get_logger().info(f'Autonomously commanding: {self.navigation_cmd_vel}')
+        # self.get_logger().info(f'Autonomously commanding: {self.navigation_cmd_vel}')
 
         if self.navigation_cmd_vel is None:
             return
