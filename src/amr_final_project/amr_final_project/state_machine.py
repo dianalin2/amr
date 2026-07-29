@@ -35,8 +35,17 @@ class TTBController(Node):
             10
         )
 
+
         # setup subscriber to Imu msg from /TTBXX/imu with buffer size = 10
         qos_profile = QoSProfile(depth=10, reliability=QoSReliabilityPolicy.BEST_EFFORT)
+
+        self.nav2_subscriber_ = self.create_subscription(
+            Twist,
+            '/cmd_vel',
+            self.navigation_cmd_vel_callback,
+            qos_profile
+        )
+
         self.joy_subscriber = self.create_subscription(
             Joy,
             '/TTB09/joy',
@@ -73,11 +82,13 @@ class TTBController(Node):
 
         self.reset()
 
-        self.behavior = IDLE 
+        # self.behavior = IDLE 
+        self.behavior = TRAVEL_WAYPOINT 
+        self.navigation_cmd_vel = None
         # setup controller to run at 10hz (period=.1s) and call method controller_callback
         self.timer_period = 0.1
         self.timer   = self.create_timer(self.timer_period, self.behavior_callback)
-        self.get_logger().info('Controller ready IDLE')
+        self.get_logger().info(f'Controller ready {self.behavior}')
         self.joy = None
         # when count >=30, stop moving vehicle
         # self.count = 0
@@ -141,7 +152,12 @@ class TTBController(Node):
 
 
     def travel_waypoint(self):
-        pass 
+        self.get_logger().info(f'Autonomously commanding: {self.navigation_cmd_vel}')
+
+        if self.navigation_cmd_vel is None:
+            return
+
+        self.publisher_.publish(self.navigation_cmd_vel)
 
     def controller_op(self):
         # create msg which makes TTB speed 0.1 m/s and angular velocity 0.4rad/s
@@ -169,6 +185,9 @@ class TTBController(Node):
 
     def odom_callback(self, msg:Odometry):
         self.odom = msg 
+
+    def navigation_cmd_vel_callback(self, msg: Twist):
+        self.navigation_cmd_vel = msg
 
     def stop(self):
         msg = Twist()

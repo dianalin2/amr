@@ -14,6 +14,8 @@ setup(
         ('share/' + package_name, ['launch/slam.launch.py']),
         ('share/' + package_name, ['launch/py_gesture.launch.py']),
         ('share/' + package_name, ['launch/state_machine.launch.py']),
+        ('share/' + package_name, ['launch/nav.launch.py']),
+        ('share/' + package_name, ['launch/rviz.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

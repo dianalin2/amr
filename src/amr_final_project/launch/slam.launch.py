@@ -12,6 +12,7 @@ def generate_launch_description():
             actions=[
                 SetRemap(src='/tf', dst='/TTB09/tf'),
                 SetRemap(src='/tf_static', dst='/TTB09/tf_static'),
+                SetRemap(src='/rtabmap/map', dst='/map'),
                 IncludeLaunchDescription(
                     PythonLaunchDescriptionSource([
                         PathJoinSubstitution([
@@ -21,7 +22,7 @@ def generate_launch_description():
                         ]),
                     ]),
                     launch_arguments={
-                        'rtabmap_args': '--delete_db_on_start --Reg/Force3DoF true',
+                        'rtabmap_args': '--delete_db_on_start --Reg/Force3DoF true --Rtabmap/TimeThr 0',
                         'subscribe_depth': 'false',
                         'subscribe_rgb': 'true',
                         'subscribe_scan': 'true',
@@ -34,9 +35,12 @@ def generate_launch_description():
                         'use_sim_time': 'false',
                         'depth': 'false',
                         'visual_odometry': 'false',
-                    }.items()
+                        'sync_queue_size': '100',
+                        'topic_queue_size': '100',
+                    }.items(),
                 )
             ]
-        )
-   ])
+        ),
+   ],
+)
  

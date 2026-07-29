@@ -30,6 +30,14 @@ def generate_launch_description():
                     'state_machine.launch.py'
                 ]),
             ]),
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource([
+                PathJoinSubstitution([
+                    FindPackageShare('amr_final_project'),
+                    'nav.launch.py'
+                ]),
+            ]),
         )
     ])
  
