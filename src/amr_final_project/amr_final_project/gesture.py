@@ -1,9 +1,7 @@
-import math
-
 import cv2
 import mediapipe as mp
 import rclpy
-from cv_bridge import CvBridge
+import numpy as np
 from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from sensor_msgs.msg import Image
@@ -57,19 +55,28 @@ class GestureWaypointNode(Node):
 	@staticmethod
 	def classify(hand_landmarks):
 		points = hand_landmarks.landmark
-		# Each tuple is (finger tip, proximal interphalangeal joint).
 		finger_pairs = ((8, 6), (12, 10), (16, 14), (20, 18))
 		raised = sum(points[tip].y < points[pip].y for tip, pip in finger_pairs)
 		return GESTURES[raised]
 
 	def image_callback(self, msg):
-		try:
-			image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
-		except Exception as exc:  # noqa: BLE001 - report malformed camera messages and continue
-			self.get_logger().warning(f"Could not convert camera image: {exc}")
-			return
+        try:
+            frame = np.frombuffer(msg.data, dtype=np.uint8).reshape(
+                msg.height, msg.width, -1
+            )
+            if msg.encoding == "rgb8":
+                rgb_image = frame
+            elif msg.encoding == "bgr8":
+                rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            else:
+                self.get_logger().warning(f"Unsupported encoding: {msg.encoding}")
+                return
+        except Exception as exc:
+            self.get_logger().warning(f"Could not convert camera image: {exc}")
+            return
 
-		result = self.hands.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+        result = self.hands.process(rgb_image)
+
 		if not result.multi_hand_landmarks:
 			self.candidate = None
 			self.candidate_count = 0
