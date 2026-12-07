@@ -1,3 +1,4 @@
+import os
 import cv2
 import mediapipe as mp
 from mediapipe.tasks import python
@@ -25,8 +26,9 @@ class GestureWaypointNode(Node):
 		self.declare_parameter("image_topic", "/oak/rgb/image_raw")
 		self.declare_parameter("goal_topic", "/goal_pose")
 		self.declare_parameter("frame_id", "map")
-		self.declare_parameter("stable_frames", 6)
+		self.declare_parameter("stable_frames", 10)
 		self.declare_parameter("waypoints", DEFAULT_WAYPOINTS)
+		self.declare_parameter("model_path", "")
 
 		self.frame_id = self.get_parameter("frame_id").value
 		self.stable_frames = max(1, int(self.get_parameter("stable_frames").value))
@@ -63,9 +65,8 @@ class GestureWaypointNode(Node):
 		self.last_published = None
 		self.get_logger().info("Gesture waypoint node ready; gestures: " + ", ".join(GESTURES))
 
-	@staticmethod
-	def classify(hand_landmarks):
-		points = hand_landmarks.landmark
+	def classify(self, hand_landmarks):
+		points = hand_landmarks
 		finger_pairs = ((8, 6), (12, 10), (16, 14), (20, 18))
 		raised = sum(points[tip].y < points[pip].y for tip, pip in finger_pairs)
 		return GESTURES[raised]
@@ -88,13 +89,13 @@ class GestureWaypointNode(Node):
 		mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_image)
 		result = self.landmarker.detect(mp_image)
 
-		if not result.multi_hand_landmarks:
+		if not result.hand_landmarks:
 			self.candidate = None
 			self.candidate_count = 0
 			self.last_published = None
 			return
 
-		gesture = self.classify(result.multi_hand_landmarks[0])
+		gesture = self.classify(result.hand_landmarks[0])
 		if gesture == self.candidate:
 			self.candidate_count += 1
 		else:
