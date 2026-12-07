@@ -1,0 +1,135 @@
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy
+
+from sensor_msgs.msg import Joy
+from irobot_create_msgs.msg import IrIntensityVector
+from geometry_msgs.msg import Twist
+
+import random
+import math
+
+class TTBController(Node):
+
+    def __init__(self):
+        super().__init__('joy_op')
+        # TODO: Update 'TTBXX/' topics with your team's robot number (e.g. TTB02 for robot 2)
+
+        # setup publisher for Twist msg to /TTBXX/cmd_vel with buffer size = 10
+        self.publisher_ = self.create_publisher(
+            Twist,
+            '/TTB09/cmd_vel',
+            10
+        )
+
+        # setup subscriber to Imu msg from /TTBXX/imu with buffer size = 10
+        qos_profile = QoSProfile(depth=10, reliability=QoSReliabilityPolicy.BEST_EFFORT)
+        self.joy_subscriber = self.create_subscription(
+            Joy,
+            '/TTB09/joy',
+            self.behavior_callback,
+            qos_profile
+        )
+        self.ir_subscriber = self.create_subscription(
+            IrIntensityVector,
+            '/TTB09/ir_intensity',
+            self.ir_callback,
+            qos_profile
+        )
+
+        self.ir_intensities = {}
+        self.turn_count = 0
+
+        # setup controller to run at 10hz (period=.1s) and call method controller_callback
+        timer_period = 0.01
+        self.timer   = self.create_timer(timer_period, self.behavior_callback)
+
+        self.joy = None
+        # when count >=30, stop moving vehicle
+        # self.count = 0
+        self.direction = 0
+
+    def behavior_callback(self):
+        self.wander()
+        return
+
+
+    def cruise(self):
+        pass
+
+
+    def controller_op(self):
+        # create msg which makes TTB speed 0.1 m/s and angular velocity 0.4rad/s
+        # if count >=30 (~3 seconds), stop moving
+        
+        if not self.joy:
+            return
+
+        max_speed = 2  # m/s
+        max_turn_rate = 2  # rad/s
+
+        msg = Twist()
+        msg.linear.x  = self.joy.axes[1] * max_speed
+        msg.angular.z = self.joy.axes[0] * max_turn_rate
+
+        self.publisher_.publish(msg)
+        self.get_logger().info(f'Sent msg: {msg}')
+
+
+    def wander(self):
+        msg = Twist()
+
+        turn_rate = 1.0  # rad/s
+        cb_freq = 100  # Hz
+        speed = 0.3  # m/s
+        intensity_cutoff = 250
+
+        min_angle = 90  # deg
+        max_angle = 180  # deg
+
+        min_ticks = round(math.radians(min_angle) / turn_rate * cb_freq)
+        max_ticks = round(math.radians(max_angle) / turn_rate * cb_freq)
+
+        self.get_logger().info(f"Min Ticks: {min_ticks}; Max Ticks: {max_ticks}")
+
+        # fl_intensity = self.ir_intensities.get("ir_intensity_front_center_left", 0)
+        # fr_intensity = self.ir_intensities.get("ir_intensity_front_center_right", 0)
+
+        max_intensity = max([self.ir_intensities.get(k, 0) for k in self.ir_intensities] + [0])
+
+        if self.turn_count > 0:
+            msg.angular.z = turn_rate * self.direction
+            self.turn_count -= 1
+        elif max_intensity > intensity_cutoff:
+            self.turn_count = random.randint(min_ticks, max_ticks)
+            # self.turn_count = random.choice((min_ticks, max_ticks))
+            self.direction = random.choice([1, -1])
+        else:
+            msg.linear.x = speed
+
+        self.publisher_.publish(msg)
+
+
+    def joy_callback(self, msg):
+        # print angular velocity from imu message to console
+        self.joy = msg
+        self.get_logger().info(f'Recvd joy msg: {msg}')
+
+    def ir_callback(self, msg: IrIntensityVector):
+        for reading in msg.readings:
+            self.ir_intensities[reading.header.frame_id] = reading.value
+
+
+
+def main(args=None):
+    rclpy.init(args=args)
+
+    ttb_controller = TTBController()
+
+    rclpy.spin(ttb_controller)
+
+    ttb_controller.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
