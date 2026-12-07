@@ -30,9 +30,9 @@ def generate_launch_description():
                         'odom_topic': '/TTB09/odom',
                         'scan_topic': '/TTB09/scan',
                         'rgb_topic': '/TTB09/oakd/rgb/preview/image_raw',
+                        'camera_info_topic': '/TTB09/oakd/rgb/preview/camera_info',
                         'use_sim_time': 'false',
                         'depth': 'false',
-                        'camera_info_topic': '/TTB09/oakd/rgb/preview/camera_info',
                         'visual_odometry': 'false',
                     }.items()
                 )

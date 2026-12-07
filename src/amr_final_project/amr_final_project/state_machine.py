@@ -3,7 +3,7 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile, QoSReliabilityPolicy
 
 from sensor_msgs.msg import Joy
-from sensor_msgs.msg import String 
+from std_msgs.msg import String 
 from irobot_create_msgs.msg import IrIntensityVector
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry 
@@ -17,6 +17,7 @@ TRAVEL_WAYPOINT = 2
 
 STATE_NAMES = {IDLE: 'IDLE', TELEOP: 'TELEOP', TRAVEL_WAYPOINT: 'TRAVEL_WAYPOINT'}
 WAYPOINTS = {
+    'FIST':  (0.0, 0.0),
     'ONE':   (1.0, 0.0),
     'TWO':   (1.0, 1.0),
     'THREE': (0.0, 1.0),
@@ -58,8 +59,8 @@ class TTBController(Node):
         #subscribe to gesture 
         self.gesture_subscriber = self.create_subscription(
             String,
-            '/gesture',
-            self.gesture_call_back,
+            '/gesture_node/gesture',
+            self.gesture_callback,
             10
         )
 
@@ -161,7 +162,7 @@ class TTBController(Node):
         # self.get_logger().info(f'Sent msg: {msg}')
 
     def gesture_callback(self,msg:String):
-        self.pending_gesture = msg.data().strip().upper() 
+        self.pending_gesture = msg.data.strip().upper() 
     def ir_callback(self, msg: IrIntensityVector):
         for reading in msg.readings:
             self.ir_intensities[reading.header.frame_id] = reading.value
@@ -169,6 +170,9 @@ class TTBController(Node):
     def odom_callback(self, msg:Odometry):
         self.odom = msg 
 
+    def stop(self):
+        msg = Twist()
+        self.publisher_.publish(msg)
 
 def main(args=None):
     rclpy.init(args=args)

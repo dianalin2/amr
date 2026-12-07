@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['launch/launch.py']),
         ('share/' + package_name, ['launch/slam.launch.py']),
         ('share/' + package_name, ['launch/py_gesture.launch.py']),
+        ('share/' + package_name, ['launch/state_machine.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -27,7 +28,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'gesture = amr_final_project.gesture:main'
+            'gesture = amr_final_project.gesture:main',
+            'state_machine = amr_final_project.state_machine:main'
         ],
     },
 )
