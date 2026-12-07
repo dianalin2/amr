@@ -60,22 +60,21 @@ class GestureWaypointNode(Node):
 		return GESTURES[raised]
 
 	def image_callback(self, msg):
-        try:
-            frame = np.frombuffer(msg.data, dtype=np.uint8).reshape(
+		try:
+			frame = np.frombuffer(msg.data, dtype=np.uint8).reshape(
                 msg.height, msg.width, -1
             )
-            if msg.encoding == "rgb8":
-                rgb_image = frame
-            elif msg.encoding == "bgr8":
-                rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            else:
-                self.get_logger().warning(f"Unsupported encoding: {msg.encoding}")
-                return
-        except Exception as exc:
-            self.get_logger().warning(f"Could not convert camera image: {exc}")
-            return
-
-        result = self.hands.process(rgb_image)
+			if msg.encoding == "rgb8":
+				rgb_image = frame
+			elif msg.encoding == "bgr8":
+				rgb_image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+			else:
+				self.get_logger().warning(f"Unsupported encoding: {msg.encoding}")
+				return
+		except Exception as exc:
+			self.get_logger().warning(f"Could not convert camera image: {exc}")
+			return
+		result = self.hands.process(rgb_image)
 
 		if not result.multi_hand_landmarks:
 			self.candidate = None
