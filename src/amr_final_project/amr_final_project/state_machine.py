@@ -17,7 +17,6 @@ TRAVEL_WAYPOINT = 2
 
 STATE_NAMES = {IDLE: 'IDLE', TELEOP: 'TELEOP', TRAVEL_WAYPOINT: 'TRAVEL_WAYPOINT'}
 WAYPOINTS = {
-    'FIST':  (0.0, 0.0),
     'ONE':   (1.0, 0.0),
     'TWO':   (1.0, 1.0),
     'THREE': (0.0, 1.0),
@@ -163,6 +162,7 @@ class TTBController(Node):
 
     def gesture_callback(self,msg:String):
         self.pending_gesture = msg.data.strip().upper() 
+        self.get_logger().info(f"New pending gesture: {self.pending_gesture}")
     def ir_callback(self, msg: IrIntensityVector):
         for reading in msg.readings:
             self.ir_intensities[reading.header.frame_id] = reading.value
