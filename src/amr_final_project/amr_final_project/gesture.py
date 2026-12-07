@@ -17,7 +17,6 @@ DEFAULT_WAYPOINTS = [
 	-1.0, 0.0,
 ]
 
-
 class GestureWaypointNode(Node):
 	def __init__(self):
 		super().__init__("gesture_waypoint_node")
@@ -33,7 +32,6 @@ class GestureWaypointNode(Node):
 		if len(self.waypoints) != len(GESTURES) * 2:
 			raise ValueError("waypoints must contain five x, y pairs")
 
-		self.bridge = CvBridge()
 		self.goal_pub = self.create_publisher(
 			PoseStamped, self.get_parameter("goal_topic").value, 10
 		)
