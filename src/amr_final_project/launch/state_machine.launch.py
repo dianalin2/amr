@@ -8,6 +8,10 @@ def generate_launch_description():
             namespace='',
             executable='state_machine',
             name='state_machine_node',
+            remappings=[
+                ('/tf', '/TTB09/tf'),
+                ('/tf_static', '/TTB09/tf_static')
+            ]
         ),
     ])
  

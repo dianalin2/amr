@@ -22,7 +22,8 @@ setup(
         ('share/' + package_name, ['launch/py_gtg_star.launch.py']),
         ('share/' + package_name, ['launch/py_gtg_pid.launch.py']),
         ('share/' + package_name, ['launch/py_gtg_avoid.launch.py']),
-        ('share/' + package_name, ['launch/py_gtg_competition.launch.py'])
+        ('share/' + package_name, ['launch/py_gtg_competition.launch.py']),
+        ('share/' + package_name, ['launch/py_gtg_followme.launch.py'])
 
     ],
 
@@ -51,7 +52,8 @@ setup(
             'gtg_star = py_amr_ttb.gtg_star:main',
             'gtg_pid = py_amr_ttb.gtg_pid:main',
             'gtg_avoid = py_amr_ttb.gtg_avoid:main',
-            'gtg_competition = py_amr_ttb.gtg_competition:main'
+            'gtg_competition = py_amr_ttb.gtg_competition:main',
+            'gtg_followme = py_amr_ttb.gtg_followme:main'
         ],
     },
 )
