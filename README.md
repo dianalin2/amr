@@ -19,9 +19,9 @@ ros2 launch amr_final_project launch.py
 Alternatively, all individual components can be run separately:
 
 ```sh
-ros2 launch amr_final_project <component>.launch.py
+ros2 launch amr_final_project <component_launch_file>
 ```
-The different components are:
+The different component launch files are:
 * nav.launch.py: Navigation
 * py_gesture.launch.py: Gesture detection
 * slam.launch.py: Simultaneous localization and mapping
